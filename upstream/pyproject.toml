@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signbridge"
+version = "0.1.0"
+description = "SignBridge — Indian Sign Language translator. Webcam to text via MediaPipe Hands. MIT."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "SignBridge contributors" }]
+keywords = ["isl", "sign-language", "mediapipe", "accessibility", "fastapi"]
+dependencies = [
+  "fastapi>=0.110.0",
+  "uvicorn[standard]>=0.27.0",
+  "jinja2>=3.1.0",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+desktop = ["opencv-python>=4.8.0", "mediapipe>=0.10.9", "numpy>=1.24.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+signbridge = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

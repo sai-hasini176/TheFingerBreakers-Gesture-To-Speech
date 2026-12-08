@@ -1,0 +1,10 @@
+/* Real MediaPipe assets + a browser-generated test camera, NOT real signing. */
+const{chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});const p=await b.newPage();const issues=[];p.on('pageerror',e=>issues.push(e.message));p.on('console',m=>{if(m.type()==='error')console.log('browser:',m.text().slice(0,200))});await p.goto(process.env.APP_URL||'http://127.0.0.1:8765');await p.locator('#start-camera').click();await p.waitForFunction(()=>document.querySelector('#camera-badge').textContent==='Camera live'||document.querySelector('#status').textContent.startsWith('Camera/model error:'),{},{timeout:90000});const msg=await p.locator('#status').textContent();console.log('REAL RUNTIME:',msg);if(await p.locator('#camera-badge').textContent()!=='Camera live')throw Error(msg);await p.waitForTimeout(1000);await p.locator('#stop-camera').click();if(await p.evaluate(()=>document.querySelector('video').srcObject!==null))throw Error('camera not released');await p.locator('#import').setInputFiles({name:'legacy-empty.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,samples:[]}))});
+await p.waitForFunction(()=>document.querySelector('#format-note').textContent.includes('Imported SignBridge'));
+await p.locator('#start-camera').click();
+await p.waitForFunction(()=>document.querySelector('#camera-badge').textContent==='Camera live'||document.querySelector('#status').textContent.startsWith('Camera/model error:'),{},{timeout:90000});
+if(await p.locator('#camera-badge').textContent()!=='Camera live')throw Error(await p.locator('#status').textContent());
+await p.waitForTimeout(1000);await p.locator('#stop-camera').click();
+console.log('PASS real legacy pose-model initialization as well.');
+if(issues.length)throw Error(issues.join());await b.close();console.log('PASS real runtime model initialization/inference loop/stop using generated camera; no signer accuracy claim.')})().catch(e=>{console.error(e);process.exit(1)});

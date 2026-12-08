@@ -1,0 +1,17 @@
+# Local environments and generated files
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Personal gesture recordings
+signbridge-examples*.json
+the-finger-breakers-examples*.json
+
+# Local archives and deployment output
+*.zip
+dist/

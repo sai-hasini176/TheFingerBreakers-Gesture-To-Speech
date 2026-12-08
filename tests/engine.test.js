@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {DIM,FRAMES,resample,dtw,train,predict,validateDataset} from '../web/engine.js';
+const seq=x=>Array.from({length:FRAMES},()=>Array(DIM).fill(x));
+const samples=[0,0.001,-.001].map(x=>({label:'Hello',frames:seq(x)})).concat([1,1.001,.999].map(x=>({label:'Thank you',frames:seq(x)})));
+test('self distance zero and symmetric',()=>{assert.equal(dtw(seq(0),seq(0)),0);assert.equal(dtw(seq(0),seq(1)),dtw(seq(1),seq(0)))});
+test('resamples without aliasing',()=>{const a=seq(0),b=resample(a);assert.equal(b.length,FRAMES);b[0][0]=1;assert.equal(a[0][0],0)});
+test('reject too few frames',()=>assert.throws(()=>resample([])));
+test('accept known template and reject unrelated',()=>{const m=train(samples);assert.equal(predict(m,seq(.002)).label,'Hello');assert.equal(predict(m,seq(4)),null)});
+test('reject ambiguous identical phrase templates',()=>{const s=samples.map(x=>({...x,frames:seq(0)}));assert.equal(predict(train(s),seq(0)),null)});
+test('require multiple phrases and enough examples',()=>{assert.throws(()=>train(samples.slice(0,3)));assert.throws(()=>train(samples.slice(0,4)))});
+test('reject malformed dimensions, nonfinite, labels, oversize',()=>{for(const x of [null,{version:2,samples:[]},{version:1,samples:[{label:'x',frames:[[0]]}]},{version:1,samples:[{label:'x',frames:seq(NaN)}]},{version:1,samples:[{label:'x\n',frames:seq(0)}]},{version:1,samples:Array(151).fill(samples[0])}])assert.throws(()=>validateDataset(x))});
+test('valid JSON export roundtrip',()=>assert.deepEqual(validateDataset(JSON.parse(JSON.stringify({version:1,samples}))),samples));

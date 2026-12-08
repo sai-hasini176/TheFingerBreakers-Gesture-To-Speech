@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignBridge — Indian Sign Language, live</title>
+  <meta name="description" content="SignBridge translates ISL alphabet, digits, and starter words from your webcam — privately, in the browser. MIT open source by Veliation AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grain"></div>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="/">
+      <span class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M8 14c0 2.2 1.8 4 4 4s4-1.8 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M7 10V8.5C7 6 9 4 12 4s5 2 5 4.5V10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="9" cy="11" r="1.2" fill="currentColor"/>
+          <circle cx="15" cy="11" r="1.2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">SignBridge</span>
+    </a>
+    <nav class="nav">
+      <a class="link-quiet" href="#translator">Translator</a>
+      <a class="link-quiet" href="https://github.com/VeliationAI/signbridge" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Indian Sign Language · v0.1</p>
+      <h1 id="hero-title" class="brand-hero">SignBridge</h1>
+      <p class="lede">
+        Webcam to text — alphabet, digits, and everyday words — running on your device.
+        Nothing is uploaded.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#translator">Open translator</a>
+        <button type="button" class="btn ghost" id="btn-demo-jump">Try demo mode</button>
+      </div>
+      <p class="hero-note">Static hand shapes A–Z · 0–9 · hello, thank you, yes, no, help, please</p>
+    </section>
+
+    <section class="translator" id="translator" aria-labelledby="translator-title">
+      <div class="section-head">
+        <h2 id="translator-title">Live translator</h2>
+        <p>Hold a clear fingerspell or word shape in frame. Pause briefly between letters.</p>
+      </div>
+
+      <div class="workspace">
+        <div class="stage">
+          <div class="camera-shell" id="camera-shell">
+            <video id="webcam" playsinline muted autoplay></video>
+            <canvas id="overlay" aria-hidden="true"></canvas>
+            <div class="camera-gate" id="camera-gate">
+              <p class="gate-title">Enable your camera</p>
+              <p class="gate-copy">SignBridge runs entirely in your browser. Landmarks never leave this device.</p>
+              <div class="gate-actions">
+                <button type="button" class="btn primary" id="btn-start-camera">Allow camera</button>
+                <button type="button" class="btn ghost" id="btn-demo">Demo without camera</button>
+              </div>
+              <p class="gate-error hidden" id="camera-error" role="alert"></p>
+            </div>
+            <div class="mode-pill" id="mode-pill" hidden>Demo mode</div>
+          </div>
+
+          <div class="hint-row">
+            <span id="status-line">Waiting for camera…</span>
+            <span class="confidence" id="confidence-line"></span>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div class="glyph-card">
+            <p class="glyph-label">Recognized</p>
+            <p class="glyph" id="glyph" aria-live="polite">—</p>
+            <p class="glyph-kind" id="glyph-kind">Hold a sign steady</p>
+          </div>
+
+          <div class="transcript-card">
+            <div class="transcript-head">
+              <p class="glyph-label">Transcript</p>
+              <div class="tool-row">
+                <button type="button" class="btn tiny" id="btn-backspace" title="Backspace">⌫</button>
+                <button type="button" class="btn tiny" id="btn-clear" title="Clear">Clear</button>
+                <button type="button" class="btn tiny accent" id="btn-speak" title="Speak">Speak</button>
+              </div>
+            </div>
+            <p class="transcript" id="transcript" aria-live="polite"></p>
+            <p class="transcript-placeholder" id="transcript-placeholder">Letters and words will appear here.</p>
+          </div>
+
+          <div class="vocab">
+            <p class="glyph-label">v0.1 vocabulary</p>
+            <p class="vocab-line"><strong>Letters</strong> A–Z · <strong>Digits</strong> 0–9</p>
+            <p class="vocab-line"><strong>Words</strong> hello · thank you · yes · no · help · please</p>
+            <p class="caveat">Heuristic landmark classifier — lighting and angle matter. Not a certified interpreter. Dynamic two-handed signs &amp; facial grammar ship in v0.2.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to demo H-E-L-L-O</h2>
+      <ol class="steps">
+        <li>Click <strong>Allow camera</strong> (or use <strong>Demo without camera</strong>).</li>
+        <li>Fingerspell <strong>H</strong>, pause, then <strong>E</strong>, <strong>L</strong>, <strong>L</strong>, <strong>O</strong> — hold each shape ~0.6s.</li>
+        <li>Watch the transcript build. Tap <strong>Speak</strong> for speech synthesis.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>SignBridge</strong> · MIT License</p>
+    <p class="muted">Built by Veliation AI · Privacy-first, client-side MediaPipe Hands</p>
+  </footer>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
